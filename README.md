@@ -93,6 +93,12 @@ Rules state what to do, not what to avoid by name.
 
 ## Install
 
+```bash
+opencode plugin add @vasilvestre/opencode-plain-style
+```
+
+The manual steps follow.
+
 ### Requirements
 
 - opencode installed and runnable (`opencode --version` prints a version).
