@@ -163,7 +163,7 @@ The plugin exports one object with two entrypoints; opencode picks the one match
 - opencode v2 calls `setup()`. It registers a `context` session hook and appends a `{ type: "text" }` part to the system prompt.
 
 The rulebook is read from disk once at module load, so each request costs one array push and zero I/O.
-The plugin has no dependencies.
+The plugin depends only on `@vasilvestre/opencode-plugin-kit`.
 
 In opencode v1 the hook must mutate `output.system` in place: a reassignment is silently ignored.
 

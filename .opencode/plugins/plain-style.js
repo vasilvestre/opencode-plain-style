@@ -21,6 +21,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { makeLogger } from '@vasilvestre/opencode-plugin-kit';
 
 // Read once at load; a missing file throws here so startup fails loud instead
 // of silently injecting nothing.
@@ -57,13 +58,16 @@ const hash = [...location].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 export default {
   id: `vasilvestre.opencode-plain-style-${hash}`,
   async setup(ctx) {
+    const log = makeLogger('opencode-plain-style', ctx.options ?? ctx?.options);
     const mode = ctx.options?.agentTools ?? 'warn';
     await ctx.session.hook('context', (event) => {
       event.system.push({ type: 'text', text: rulebook });
       // The context event carries the agent id and the tool map. Deleting a
       // key removes the tool from the request, not from the tool registry.
       if (!event.tools || !event.agent) return;
-      for (const name of hiddenTools(event.agent, mode)) delete event.tools[name];
+      const tools = hiddenTools(event.agent, mode);
+      if (tools.length > 0) log('hide_tools', { agent: event.agent, count: tools.length });
+      for (const name of tools) delete event.tools[name];
     });
   },
   async server() {
