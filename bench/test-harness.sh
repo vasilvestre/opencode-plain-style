@@ -63,8 +63,17 @@ cmp -s "$CANDIDATE" "$TREAT/plugins/plain-style.md"; check "treatment plain-styl
 
 # --- (f) treatment config points at the local plugin, not the npm name ------
 grep -qF './plugins/plain-style.js' "$TREAT/opencode.jsonc"; check "treatment config contains ./plugins/plain-style.js" $?
-grep -qF '@vasilvestre' "$TREAT/opencode.jsonc"; rc_v=$?
-[[ "$rc_v" -ne 0 ]]; check "treatment config drops @vasilvestre npm name" $?
+grep -q -- '--archived' "$BENCH/harness.sh"; check "harness archives scripted sessions" $?
+grep -qF '@vasilvestre/opencode-plain-style' "$TREAT/opencode.jsonc"; rc_v=$?
+[[ "$rc_v" -ne 0 ]]; check "treatment config drops plain-style npm name" $?
+if grep -qF '@vasilvestre/opencode-harness' "$TREAT/opencode.jsonc"; then
+  bun -e '
+    const c = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    const ps = [...(c.plugins ?? []), ...(c.plugin ?? [])];
+    const h = ps.find((p) => typeof p === "object" && p && String(p.package).includes("opencode-harness"));
+    process.exit(h && Array.isArray(h.options?.disabled) && h.options.disabled.includes("plain-style") ? 0 : 1);
+  ' "$TREAT/opencode.jsonc"; check "harness bundle disables plain-style" $?
+fi
 
 echo "---"
 echo "passed=$pass failed=$fail"
