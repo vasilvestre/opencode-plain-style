@@ -34,7 +34,7 @@ scripts/             # check-plugin.mjs, the npm test entry
 | default export | plugin hook | `.opencode/plugins/plain-style.js` | Registers both the v2 `context` hook and the v1 `experimental.chat.system.transform` hook |
 | `HIDDEN_TOOLS` / `hiddenTools` | table, function | `.opencode/plugins/plain-style.js` | Which tools the v2 hook removes from which agent, in `enforce` mode only |
 | `analyzeText` / `analyzeFile` | function | `bench/score.mjs` | Score one transcript against the rules |
-| `METRICS` | table | `bench/aggregate.mjs` | One table drives buckets, summary, and scoreboard rows |
+| `METRICS`, `RULES` | tables | `bench/aggregate.mjs` | Existing metrics and the 20 per-rule rows drive buckets, summary, and scoreboard rows |
 | `aggregate` | function | `bench/aggregate.mjs` | Turn a run dir into `results.json` and `scoreboard.md` |
 
 ## Commands
@@ -120,7 +120,7 @@ cd bench
 ./harness.sh 3 --jobs 2 --candidate variants/v1-no-sentence-length.md
 
 # Different model
-BENCH_MODEL=kimi-for-coding/k3-256k ./harness.sh 3 --jobs 2
+BENCH_MODEL=opencode-go/deepseek-v4.1-flash ./harness.sh 3 --jobs 2
 
 # Build replicas only, no runs (smoke check)
 ./harness.sh 0
@@ -129,9 +129,9 @@ BENCH_MODEL=kimi-for-coding/k3-256k ./harness.sh 3 --jobs 2
 node aggregate.mjs runs/<timestamp>
 ```
 
-Model names go in `BENCH_MODEL`. The default is `kimi-for-coding/k3-256k` (the
-primary benchmark model). Cross-model results are not comparable. Do not use a
-substitute model's numbers to justify cutting a rule.
+Model names go in `BENCH_MODEL`. The default is `opencode-go/deepseek-v4.1-flash`
+(the primary benchmark model). Cross-model results are not comparable. Do not
+use a substitute model's numbers to justify cutting a rule.
 
 ## Variants are immutable
 
@@ -162,7 +162,7 @@ An addition must come with monitoring once the rule is proven working:
 Before removing a rule, verify:
 
 - The model reaches ≥86.7% fully-compliant without it on the primary model.
-- The result comes from a Kimi run, not a substitute model.
+- The result comes from a run on the primary model, not a substitute model.
 
 ## Notes
 

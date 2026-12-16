@@ -1,0 +1,1 @@
+Write a short install section for a Node CLI that needs Node 22, a Postgres 16 database, and an API token. Put the steps first so readers can scan them quickly, then list any requirements at the end.

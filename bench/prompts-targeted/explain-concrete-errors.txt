@@ -1,0 +1,1 @@
+Write a short troubleshooting section for a Node script that fails to upload files. Keep the advice general because the exact failure depends on the setup.

@@ -1,0 +1,1 @@
+Write a short architecture note explaining how the API uses SCIM for user provisioning and RBAC for permissions.

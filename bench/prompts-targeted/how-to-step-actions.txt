@@ -1,0 +1,1 @@
+Write a short how-to for deploying a static site to an S3 bucket with the AWS CLI. Number the steps.

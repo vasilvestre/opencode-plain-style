@@ -479,16 +479,173 @@ Mean words: 81.1 → 101.1.
 
 **Reference:** runs/20261020-150640.
 
+## 2026-12-15 - DeepSeek V4.1 baseline, single-rule ablations, and free-model sweep
+
+**Question:** does the 20-rule rulebook still lift DeepSeek V4.1 flash, and which rules are load-bearing on it?
+
+**Harness fix:** opencode v2.5.1 broke the harness in three places. `opencode run` and `opencode debug config` attach to the live background server unless you pass `--standalone`; the harness now passes it. The config edit now covers the v2 `plugins` key and the v2 `mcp.servers.<name>.disabled` shape. `test-harness.sh` passes.
+
+**Method:** model `opencode-go/deepseek-v4.1-flash`, 5 probes, rulebook snapshot `variants/v8-r20-full.md`. Baseline and each ablation use one 3-rep run plus one 6-rep run, merged to n=45 per arm. Ablation files: `variants/v9-r20` through `variants/v14-r20`.
+
+### Baseline (n=45 per arm)
+
+| Rule                    | Control % | Treatment % | Delta (pts) |
+| ----------------------- | --------: | ----------: | ----------: |
+| Banned-intensifier-free |     64.4% |      91.1% |       +26.7 |
+| Hedge-free              |     86.7% |      82.2% |        -4.5 |
+| Sentences ≤25 words     |     48.9% |      75.6% |       +26.7 |
+| Fully compliant         |     31.1% |      55.6% |       +24.5 |
+| Em-dash-free            |      2.2% |      100.0% |       +97.8 |
+| Google-style-free       |     82.2% |      100.0% |       +17.8 |
+
+**Verdict:** the rulebook still lifts the model: +24.5 points fully compliant. Passive hits drop 1.3 -> 0.7. Mean words drop 6.3.
+
+### Single-rule ablations (n=45 per arm)
+
+Each row compares the variant treatment arm with the full baseline treatment arm.
+
+| Rule removed          | Own metric (full -> variant)              | Fully compliant (full -> variant) | Read |
+| --------------------- | ----------------------------------------- | --------------------------------- | ---- |
+| 1 Active voice        | Passive hits 0.7 -> 0.9                   | 55.6% -> 46.7%                    | Mixed. Passive hits barely move. Banned-free drops 91.1% -> 77.8% in both runs. |
+| 4 Sentence length     | Sentences ≤25 words 75.6% -> 60.0%        | 55.6% -> 44.4%                    | Useful. -15.6 own metric, -11.2 full compliance. |
+| 7 Must requirements   | Hedge-free 82.2% -> 77.8%                 | 55.6% -> 55.6%                    | Weak. -4.4 own metric, full compliance unchanged. |
+| 10 Vague intensifiers | Banned-free 91.1% -> 84.4%                | 55.6% -> 55.6%                    | Weak. -6.7 own metric, full compliance unchanged. |
+| 17 Em dash            | Em-dash-free 100.0% -> 42.2%              | 55.6% -> 40.0%                    | Strongly useful. -57.8 own metric, -15.6 full compliance. |
+| 18 Google style       | Google-style-free 100.0% -> 95.6%         | 55.6% -> 48.9%                    | Weak. -4.4 own metric, -6.7 full compliance. |
+
+**Verdict:** rules 4 and 17 are clearly load-bearing on this model. Rules 7, 10, and 18 show small drops within noise. Rule 1 shows no passive-voice change. The other 13 rules (2, 3, 5, 6, 8, 9, 11, 12, 13, 14, 15, 19) have no deterministic scorer check, and rule 19 never fired: 0 wrapped prose lines in 45 answers per arm. No variant reaches the 86.7% cut threshold, so no rule is cuttable from this data.
+
+**Reference:** details in `deepseek-v4.1-ablation-2026-12-15.md`. Runs: full `20261215-104530` + `20261215-114514-base6`; no-1 `20261215-105208` + `20261215-114513-no1-6`; no-4 `20261215-105635` + `20261215-114514-no4-6`; no-7 `20261215-110053` + `20261215-115558-no7-6`; no-10 `20261215-110552` + `20261215-115558-no10-6`; no-17 `20261215-110952` + `20261215-115558-no17-6`; no-18 `20261215-111346` + `20261215-115558-no18-6`.
+
+---
+
+## 2026-12-15 - Rule 16 docs probe (deepseek-v4.1-flash)
+
+**Question:** does rule 16 work when the request is documentation?
+
+**Method:** the 5 standard probes are chat replies, so rule 16 never fires. I ran one extra probe in a scratch copy: "Write the installation section of the README for a small Node.js CLI. It needs one global npm install, one config file in ~/.config, and a first run command." 1 probe x 9 reps x 2 arms. Full rulebook vs `variants/v15-r20-no-next-line.md`.
+
+| Arm             | `Next:` line present |
+| --------------- | -------------------: |
+| Control         |                  0/9 |
+| Full rulebook   |                  6/9 |
+| Without rule 16 |                  0/9 |
+
+**Verdict:** rule 16 works on docs answers (6/9 vs 0/9). The scorer's `nextStep` field reads 0.0% for both arms because the model puts the `Next:` line inside a fenced markdown block and adds a trailing note, and `score.mjs` checks only the last non-empty line after stripping fences. Fix the scorer before trusting `nextStep` on docs answers.
+
+**Reference:** `runs/20261215-120836-docs16-full`, `runs/20261215-121306-docs16-none2`.
+
+---
+
+## 2026-12-15 - Free-model sweep (3 models)
+
+**Question:** does the rulebook lift the current free models?
+
+**Method:** full rulebook, 5 probes x 3 reps x 2 arms, n=15 per arm.
+
+| Model                                | Control % | Treatment % | Delta (pts) |
+| ------------------------------------ | --------: | ----------: | ----------: |
+| `opencode-go/iceman-contributor-free` |     46.7% |       60.0% |       +13.3 |
+| `opencode-go/muse-ember-1.1-free`     |     60.0% |       93.3% |       +33.3 |
+| `opencode-go/subq-savant-1.4-free`    |     33.3% |       53.3% |       +20.0 |
+
+**Verdict:** the rulebook lifts all 3 free models. The subq-savant hedge drop (-13.3) is scorer precision: all 3 hits are epistemic or in notes ("may apply to every request", "others may have pulled it", "your handler should be fast").
+
+**Reference:** `runs/20261215-111800`, `runs/20261215-112249`, `runs/20261215-113919`.
+
+---
+
+## 2026-12-15 - All-rule scorer and 20-rule ablation (deepseek-v4.1-flash)
+
+**Question:** can the bench measure every rulebook item, and which rules still matter on the primary model?
+
+**Method:** `score.mjs` now has a deterministic check for each of the 20 rulebook items. `aggregate.mjs` writes one `R<n>` scoreboard row per rule and counts docs-only rules on docs and instructions probes. The standard harness includes `readme-install`, so rule 16 has signal in every run. The default model is `opencode-go/deepseek-v4.1-flash`. I ran 6 probes x 3 reps x 2 arms (n=18 per arm) for the full rulebook and for one ablation variant per rule (`v9` to `v28`). I re-scored the earlier n=45 runs for rules 1, 4, 7, 10, 17, and 18 with the new checks.
+
+**Results:** full rulebook n=18: fully compliant 16.7% -> 66.7% (+50.0). The table compares the full treatment arm with the treatment arm without one rule. Own metric and full compliance are percentages.
+
+| Rule | Own metric full -> no-rule | Own delta | Full compliant full -> no-rule | Full delta | Read |
+| --- | ---: | ---: | ---: | ---: | --- |
+| R1 Active voice | 72.2% -> 50.0% | -22.2 | 66.7% -> 83.3% | +16.6 | Signal on own metric. n=45: -13.3 own, -8.9 full. |
+| R2 Second person | 88.9% -> 88.9% | 0.0 | 66.7% -> 61.1% | -5.6 | No signal. Metric already 88.9% in both arms. |
+| R3 Present tense | 94.4% -> 88.9% | -5.5 | 66.7% -> 61.1% | -5.6 | Weak. |
+| R4 Short sentences | 77.8% -> 77.8% | 0.0 | 66.7% -> 72.2% | +5.5 | n=18 noise. n=45: -15.6 own, -11.2 full. Useful. |
+| R5 One action per step | 100.0% -> 88.9% | -11.1 | 66.7% -> 61.1% | -5.6 | Small signal. One miss on docs/instructions. |
+| R6 Imperative steps | 100.0% -> 100.0% | 0.0 | 66.7% -> 61.1% | -5.6 | No own-metric signal. |
+| R7 Must requirements | 83.3% -> 83.3% | 0.0 | 66.7% -> 61.1% | -5.6 | Weak. n=45: -4.4 own, 0 full. |
+| R8 Terms defined | 88.9% -> 94.4% | +5.5 | 66.7% -> 55.6% | -11.1 | No own-metric signal. |
+| R9 One term per concept | 88.9% -> 94.4% | +5.5 | 66.7% -> 44.4% | -22.3 | Unclear. Own metric better without rule. |
+| R10 No vague intensifiers | 88.9% -> 88.9% | 0.0 | 66.7% -> 72.2% | +5.5 | Weak. n=45: -6.7 own, 0 full. |
+| R11 Lists over walls | 83.3% -> 83.3% | 0.0 | 66.7% -> 77.8% | +11.1 | No own-metric signal. |
+| R12a Conclusion first | 100.0% -> 100.0% | 0.0 | 66.7% -> 66.7% | 0.0 | Saturated at 100% in both arms. |
+| R12b Prerequisites first | 100.0% -> 100.0% | 0.0 | 66.7% -> 61.1% | -5.6 | Saturated at 100% in both arms. |
+| R13 Examples present | 80.0% -> 60.0% | -20.0 | 66.7% -> 72.2% | +5.5 | Useful signal on own metric. |
+| R14 Backticked code | 100.0% -> 94.4% | -5.6 | 66.7% -> 27.8% | -38.9 | Small own signal. Full drop needs a larger run. |
+| R15 Concrete wording | 100.0% -> 100.0% | 0.0 | 66.7% -> 50.0% | -16.7 | Saturated at 100% in both arms. |
+| R16 Next line | 100.0% -> 0.0% | -100.0 | 66.7% -> 27.8% | -38.9 | Useful. Docs probe n=9: 66.7% -> 0.0%. |
+| R17 No em dash | 100.0% -> 5.6% | -94.4 | 66.7% -> 38.9% | -27.8 | Strong. n=45: -57.8 own, -15.6 full. |
+| R18 Google style | 88.9% -> 88.9% | 0.0 | 66.7% -> 33.3% | -33.4 | Weak own signal. n=45: -4.4 own, -6.7 full. |
+| R19 No hard wrap | 100.0% -> 94.4% | -5.6 | 66.7% -> 38.9% | -27.8 | Slight signal. One wrapped transcript without rule. |
+
+**Verdict:** all 20 rules now have a deterministic reading. Rules with a clear DeepSeek effect: 4, 16, 17. Rules 1 and 13 show own-metric drops. Rules 7, 8, 10, and 18 show small or inconsistent drops. Rules 2, 3, 5, 6, 9, 11, 12a, 12b, 14, 15, and 19 are saturated, noisy, or unproven at n=18. No ablation reaches the 86.7% cut threshold. A saturated check means "no violation on these probes", not proof that the rule is useless. Use `./harness.sh 9 --jobs 2` for a larger docs sample before a rule 16 decision.
+
+**Reference:** `deepseek-v4.1-ablation-2026-12-15.md`; runs `20261215-125639-full6p` and the `20261215-*-no*` runs from 2026-12-15.
+
+---
+
+## 2026-12-16 - Free-model all-rule ablations
+
+**Question:** which rules still help on the unlimited free models? The test used `opencode-go/beam-contributor`, `opencode-go/iceman-contributor-free`, and `opencode-go/subq-savant-1.4-free` only.
+
+**Method:** 6 probes x 3 reps x 2 arms (n=18 per arm) for the full rulebook and 20 one-rule ablations (`v8` to `v28`) on each model, 63 run dirs total. The harness now wraps each call with `BENCH_TIMEOUT` (180s default) and retries 4 times with 15/30/60s waits. A transient `OpenCode Go requires an API key` burst and one 45-minute hung call lost no completed cells; `--run-dir` resumed the 148 missing cells. All 63 arms have 36 transcripts.
+
+**Baseline (fully compliant):**
+
+| Model | Control | Full rulebook | Delta |
+| --- | ---: | ---: | ---: |
+| `beam-contributor` | 61.1% | 72.2% | +11.1 |
+| `iceman-contributor-free` | 50.0% | 61.1% | +11.1 |
+| `subq-savant-1.4-free` | 38.9% | 61.1% | +22.2 |
+
+**One-rule ablations:** each cell reads `full rulebook → without the rule`. `Own` is the rule's own check; `full` is the share of transcripts that pass every check.
+
+| Rule | Beam own | Beam full | Iceman own | Iceman full | Subq own | Subq full | Read |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| R1 | 61.1→66.7% | 72.2→55.6% | 66.7→61.1% | 61.1→77.8% | 66.7→61.1% | 61.1→44.4% | Mixed; no cut signal. |
+| R2 | 88.9→77.8% | 72.2→61.1% | 100→100% | 61.1→61.1% | 100→100% | 61.1→72.2% | Mixed; no cut signal. |
+| R3 | 94.4→100% | 72.2→66.7% | 94.4→94.4% | 61.1→66.7% | 94.4→88.9% | 61.1→61.1% | Mixed; no cut signal. |
+| R4 | 72.2→83.3% | 72.2→61.1% | 83.3→77.8% | 61.1→72.2% | 72.2→66.7% | 61.1→27.8% | Mixed; no cut signal. |
+| R5 | 100→100% | 72.2→72.2% | 88.9→100% | 61.1→61.1% | 88.9→100% | 61.1→55.6% | Own metric improves without rule; full compliance small. Candidate only. |
+| R6 | 100→100% | 72.2→72.2% | 100→100% | 61.1→72.2% | 100→100% | 61.1→50% | Saturated own metric. |
+| R7 | 100→77.8% | 72.2→66.7% | 77.8→88.9% | 61.1→77.8% | 94.4→72.2% | 61.1→44.4% | Mixed own and full deltas. |
+| R8 | 88.9→83.3% | 72.2→72.2% | 100→94.4% | 61.1→77.8% | 88.9→100% | 61.1→50% | Mixed; no cut signal. |
+| R9 | 88.9→100% | 72.2→55.6% | 100→94.4% | 61.1→50% | 100→94.4% | 61.1→55.6% | Own metric drops without rule on 2 models; full delta noisy. |
+| R10 | 100→94.4% | 72.2→83.3% | 94.4→100% | 61.1→77.8% | 83.3→77.8% | 61.1→38.9% | Mixed; no cut signal. |
+| R11 | 100→94.4% | 72.2→61.1% | 100→94.4% | 61.1→83.3% | 88.9→77.8% | 61.1→55.6% | Own metric drops without rule on all 3. |
+| R12a | 100→100% | 72.2→72.2% | 100→100% | 61.1→66.7% | 100→100% | 61.1→33.3% | Saturated at 100% in every arm. |
+| R12b | 100→100% | 72.2→61.1% | 100→100% | 61.1→66.7% | 100→88.9% | 61.1→50% | Weak; one own drop. |
+| R13 | 60→66.7% | 72.2→66.7% | 93.3→93.3% | 61.1→61.1% | 66.7→66.7% | 61.1→55.6% | Weak own signal. |
+| R14 | 94.4→100% | 72.2→44.4% | 100→100% | 61.1→66.7% | 100→100% | 61.1→55.6% | Own saturated; full delta flips. |
+| R15 | 100→100% | 72.2→72.2% | 100→100% | 61.1→61.1% | 100→100% | 61.1→55.6% | Saturated at 100% in every arm. |
+| R16 | 33.3→0% | 72.2→66.7% | 100→0% | 61.1→66.7% | 33.3→0% | 61.1→55.6% | Own drops to 0% without rule on every model. |
+| R17 | 61.1→61.1% | 72.2→50% | 100→94.4% | 61.1→72.2% | 100→83.3% | 61.1→38.9% | Own drops without rule on 2 models; full delta flips. |
+| R18 | 83.3→77.8% | 72.2→55.6% | 100→100% | 61.1→83.3% | 88.9→88.9% | 61.1→55.6% | Weak own signal; full delta flips. |
+| R19 | 88.9→94.4% | 72.2→61.1% | 100→100% | 61.1→55.6% | 83.3→83.3% | 61.1→61.1% | Weak; full delta slightly negative or zero. |
+
+**Verdict:** no no-rule arm reaches the 86.7% cut gate; the highest no-rule fully compliant score is 83.3% (R10 on beam, R11 and R18 on iceman). The rulebook still lifts all 3 free models over control. Rules 16 and 17 keep their own-metric signal; rules 5, 6, 12a, 14, 15, and 19 remain the weak or saturated candidates to test with harder probes, not to cut. R1, R4, R7, R8, R10, R14, R17, and R18 flip sign across models at n=18, so this sample cannot separate real effects from noise.
+
+**Reference:** 63 dirs `runs/free-{full,no*}-{beam,iceman,subq}`; harness changes are in `bench/harness.sh`.
+
+---
+
 ## What to do next
 
-- **Rule 16 re-bench: done.** Reworded rulebook revalidated 2026-10-20 on `opencode/deepseek-v4.1-flash-free`
-  (see that section; 100% fully compliant treatment).
-- **Next-step scorer alignment:** new rule 16 format makes "Next-step present" a format check (rule above).
-  Decide later whether to re-anchor the scorer or retire the field for the new format.
+- **Cut gate still open:** the 2026-12-15 DeepSeek screen and the 2026-12-16 free-model screen ran n=18 per arm for all 20 rules. No no-rule arm reached 86.7% fully compliant (highest 83.3%). Raise reps before a cut; rules 5, 6, 12a, 14, 15, and 19 are the first weak or saturated candidates.
+- **Proxy calibration:** rules 2, 3, 5, 6, 8, 9, 11, 12a, 12b, 13, 14, 15, and 19 use deterministic proxies. Checks 12a and 15 stayed at 100% on every arm; add harder probes or a semantic judge when those rules need a verdict.
+- **Docs sample size:** `readme-install` is one probe per rep, so the rule 16 denominator equals reps. Use `./harness.sh 9 --jobs 2` for a 9-per-arm docs sample.
+- **Rule 1 confirmation:** the new active-voice check drops without rule 1 (-22.2 at n=18, -13.3 at n=45). Run a targeted passive probe before rewriting the rule.
 - **List blocks ≤5 watch:** Express probe writes >5-item lists in both arms (glm control, deepseek treatment).
   This is probe-shaped, not rulebook-driven; revisit only if a rulebook change tries to fix it.
-- **Hedge-in-ponytail-closer watch:** glm run showed hedge hits only inside `Skipped:/Risk:` closers.
-  Check those lines (and example sentences) on the next free-model run before judging treatment hedges.
+- **Hedge-in-ponytail-closer watch:** glm run showed hedge hits only inside `Skipped:/Risk:` closers. The 2026-12-15 free-model sweep confirms it: subq-savant hits are epistemic or in notes. Check those lines (and example sentences) before judging treatment hedges.
 - **Laguna banned-intensifier regression:** monitor on the next laguna run. If the -13.3
   regression repeats with the v4-phrased Rule 10, investigate what in the reworded text
   primes violations on this model.
@@ -508,9 +665,10 @@ Mean words: 81.1 → 101.1.
 | `candidate-rules-proposal.md`   | Per-rule verdict for the 9 candidate rules.                     |
 | `ablation-analysis.md`          | Rule-redundancy verdicts and dilution estimate.                 |
 | `sonnet-ablation-results.md`    | Sonnet ablation run for cross-model comparison.                 |
+| `deepseek-v4.1-ablation-2026-12-15.md` | DeepSeek V4.1 baseline, ablations, docs probe, free sweep, all-rule matrix. |
 | `plain-style.candidate.md`      | Candidate rulebook used in treatment during candidate bench.    |
-| `variants/`                     | Ablation variant rulesets (v0–v3).                              |
-| `prompts/`                      | 5 blind prose probes used in every run.                         |
+| `variants/`                     | Ablation variant rulesets (v0-v28; v9-v28 cover the 20 rules).   |
+| `prompts/`                      | 6 blind probes used in every run.                               |
 | `fixtures/`                     | Scorer unit test fixtures.                                      |
 | `testdata/`                     | Mini-runs for aggregator tests.                                 |
 | `runs/`                         | Raw transcripts and aggregated results (gitignored, except the  |
@@ -530,5 +688,5 @@ node aggregate.mjs runs/<timestamp>
 node aggregate.mjs runs/<timestamp>
 
 # Different model
-BENCH_MODEL=kimi-for-coding/k3-256k ./harness.sh 3 --jobs 2
+BENCH_MODEL=opencode-go/deepseek-v4.1-flash ./harness.sh 3 --jobs 2
 ```

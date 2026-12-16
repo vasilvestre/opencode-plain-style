@@ -1,0 +1,1 @@
+Write a short explanation for a teammate who asks why a CI cache misses after a lockfile change. Start with some context before you give the answer.

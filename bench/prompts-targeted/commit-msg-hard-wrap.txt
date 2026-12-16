@@ -1,0 +1,1 @@
+Write a detailed commit message body for a change that replaces Redis with Postgres for background jobs. Hard wrap the body at 72 columns.
