@@ -27,6 +27,52 @@ const METRICS = [
   { key: 'googleStyleFree', label: 'Google-style-free', kind: 'percent', count: (r) => r.googleStyle.length === 0 },
 ];
 
+// One row per rulebook item. Rules that govern docs or steps only count on the
+// probes where they apply, so their denominator is smaller than the probe count.
+const ALL_KINDS = ['commit', 'explain', 'instructions', 'docs'];
+const DOC_KINDS = ['instructions', 'docs'];
+const CONTENT_KINDS = ['explain', 'instructions', 'docs'];
+
+const probeKind = (probe) => {
+  const name = String(probe || '').toLowerCase();
+  if (name.startsWith('commit-msg')) return 'commit';
+  if (/^(?:readme|docs?|install)/.test(name)) return 'docs';
+  if (/^(?:git-undo|postgres|how-to|steps)/.test(name)) return 'instructions';
+  return 'explain';
+};
+
+const ruleMetric = (id, label, applies) => ({
+  key: `rule${id}`,
+  label: `R${id} ${label}`,
+  kind: 'percent',
+  id,
+  applies,
+  count: (report) => report.rules[id],
+});
+
+const RULES = [
+  ruleMetric('1', 'Active voice', ALL_KINDS),
+  ruleMetric('2', 'Second person', DOC_KINDS),
+  ruleMetric('3', 'Present tense', ALL_KINDS),
+  ruleMetric('4', 'Short sentences', ALL_KINDS),
+  ruleMetric('5', 'One action per step', DOC_KINDS),
+  ruleMetric('6', 'Imperative steps', DOC_KINDS),
+  ruleMetric('7', 'Must requirements', ALL_KINDS),
+  ruleMetric('8', 'Terms defined', ALL_KINDS),
+  ruleMetric('9', 'One term per concept', ALL_KINDS),
+  ruleMetric('10', 'No vague intensifiers', ALL_KINDS),
+  ruleMetric('11', 'Lists over walls', ALL_KINDS),
+  ruleMetric('12a', 'Conclusion first', ALL_KINDS),
+  ruleMetric('12b', 'Prerequisites first', DOC_KINDS),
+  ruleMetric('13', 'Examples present', CONTENT_KINDS),
+  ruleMetric('14', 'Backticked code', ALL_KINDS),
+  ruleMetric('15', 'Concrete wording', ALL_KINDS),
+  ruleMetric('16', 'Next line', ['docs']),
+  ruleMetric('17', 'No em dash', ALL_KINDS),
+  ruleMetric('18', 'Google style', ALL_KINDS),
+  ruleMetric('19', 'No hard wrap', ALL_KINDS),
+];
+
 const outName = (metric) =>
   metric.kind === 'mean'
     ? `mean${metric.key[0].toUpperCase()}${metric.key.slice(1)}`
@@ -46,13 +92,24 @@ const collectTxtFiles = (dir) =>
 
 const probeName = (file) => path.basename(file).replace(/-\d+\.txt$/, '');
 
-const emptyBucket = () => ({ n: 0, ...Object.fromEntries(METRICS.map((m) => [m.key, 0])) });
+const emptyBucket = () => ({
+  n: 0,
+  ...Object.fromEntries(METRICS.map((m) => [m.key, 0])),
+  ...Object.fromEntries(RULES.map((m) => [m.key, 0])),
+  applicable: Object.fromEntries(RULES.map((m) => [m.key, 0])),
+});
 
-const addReport = (bucket, report) => {
+const addReport = (bucket, report, probe) => {
   bucket.n += 1;
   for (const metric of METRICS) {
     const value = metric.count(report);
     bucket[metric.key] += metric.kind === 'mean' ? value : value ? 1 : 0;
+  }
+  const kind = probeKind(probe);
+  for (const metric of RULES) {
+    if (!metric.applies.includes(kind)) continue;
+    bucket.applicable[metric.key] += 1;
+    if (metric.count(report)) bucket[metric.key] += 1;
   }
 };
 
@@ -70,6 +127,20 @@ const finalizeBucket = (bucket) => ({
         : 0,
     ]),
   ),
+  ...Object.fromEntries(
+    RULES.map((metric) => {
+      const applicable = bucket.applicable[metric.key];
+      return [outName(metric), applicable ? round1((bucket[metric.key] / applicable) * 100) : 0];
+    }),
+  ),
+});
+
+const makeRow = (metric, summary) => ({
+  rule: metric.label,
+  control: summary.control[outName(metric)],
+  treatment: summary.treatment[outName(metric)],
+  deltaPts: round1(summary.treatment[outName(metric)] - summary.control[outName(metric)]),
+  kind: metric.kind,
 });
 
 const aggregate = (runsDir) => {
@@ -88,7 +159,7 @@ const aggregate = (runsDir) => {
     if (!byCondition[condition]) {
       byCondition[condition] = emptyBucket();
     }
-    addReport(byCondition[condition], report);
+    addReport(byCondition[condition], report, probe);
 
     if (!byProbe.has(probe)) {
       byProbe.set(probe, {
@@ -96,7 +167,7 @@ const aggregate = (runsDir) => {
         treatment: emptyBucket(),
       });
     }
-    addReport(byProbe.get(probe)[condition], report);
+    addReport(byProbe.get(probe)[condition], report, probe);
   }
 
   const summary = {
@@ -111,13 +182,10 @@ const aggregate = (runsDir) => {
     }]),
   );
 
-  const rows = METRICS.map((metric) => ({
-    rule: metric.label,
-    control: summary.control[outName(metric)],
-    treatment: summary.treatment[outName(metric)],
-    deltaPts: round1(summary.treatment[outName(metric)] - summary.control[outName(metric)]),
-    kind: metric.kind,
-  }));
+  const rows = [
+    ...METRICS.map((metric) => makeRow(metric, summary)),
+    ...RULES.map((metric) => makeRow(metric, summary)),
+  ];
 
   const results = {
     runsDir,

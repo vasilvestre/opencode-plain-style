@@ -47,3 +47,12 @@ assert.ok(rowNames.includes('Repeated-opener-free'), 'missing Repeated-opener-fr
 assert.ok(rowNames.includes('Jargon-free'), 'missing Jargon-free');
 assert.ok(rowNames.includes('Decorative-adjective-free'), 'missing Decorative-adjective-free');
 assert.ok(rowNames.includes('Google-style-free'), 'missing Google-style-free');
+
+// Rule rows: one per rulebook item, with probe applicability.
+assert.match(scoreboard, /\| R4 Short sentences \| 0\.0% \| 100\.0% \| 100\.0 \|/);
+assert.match(scoreboard, /\| R17 No em dash \| 0\.0% \| 100\.0% \| 100\.0 \|/);
+assert.match(scoreboard, /\| R18 Google style \| 0\.0% \| 100\.0% \| 100\.0 \|/);
+assert.equal(results.summary.control.rule4Pct, 0.0);
+assert.equal(results.summary.treatment.rule17Pct, 100.0);
+assert.equal(rowNames.filter((name) => /^R\d/.test(name)).length, 20);
+assert.ok(rowNames.includes('R16 Next line'), 'missing R16 Next line');

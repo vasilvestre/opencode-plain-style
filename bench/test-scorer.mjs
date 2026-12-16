@@ -21,6 +21,18 @@ const EMPTY = {
   jargon: [],
   decorativeAdjectives: [],
   googleStyle: [],
+  youMentions: 0,
+  futureTense: [],
+  multiActionSteps: [],
+  nonImperativeSteps: [],
+  undefinedAcronyms: [],
+  mixedTerms: [],
+  wallParagraphs: [],
+  prerequisitesAfterSteps: [],
+  examples: 0,
+  unbacktickedCode: [],
+  vaguePhrases: [],
+  wrappedLines: [],
 };
 
 const assertNewFields = (report, label, overrides = {}) => {
@@ -34,6 +46,23 @@ const assertNewFields = (report, label, overrides = {}) => {
   assert.deepEqual(report.jargon, expected.jargon, `${label}: jargon`);
   assert.deepEqual(report.decorativeAdjectives, expected.decorativeAdjectives, `${label}: decorativeAdjectives`);
   assert.deepEqual(report.googleStyle, expected.googleStyle, `${label}: googleStyle`);
+  assert.equal(report.youMentions, expected.youMentions, `${label}: youMentions`);
+  assert.deepEqual(report.futureTense, expected.futureTense, `${label}: futureTense`);
+  assert.deepEqual(report.multiActionSteps, expected.multiActionSteps, `${label}: multiActionSteps`);
+  assert.deepEqual(report.nonImperativeSteps, expected.nonImperativeSteps, `${label}: nonImperativeSteps`);
+  assert.deepEqual(report.undefinedAcronyms, expected.undefinedAcronyms, `${label}: undefinedAcronyms`);
+  assert.deepEqual(report.mixedTerms, expected.mixedTerms, `${label}: mixedTerms`);
+  assert.deepEqual(report.wallParagraphs, expected.wallParagraphs, `${label}: wallParagraphs`);
+  assert.deepEqual(report.prerequisitesAfterSteps, expected.prerequisitesAfterSteps, `${label}: prerequisitesAfterSteps`);
+  assert.equal(report.examples, expected.examples, `${label}: examples`);
+  assert.deepEqual(report.unbacktickedCode, expected.unbacktickedCode, `${label}: unbacktickedCode`);
+  assert.deepEqual(report.vaguePhrases, expected.vaguePhrases, `${label}: vaguePhrases`);
+  assert.deepEqual(report.wrappedLines, expected.wrappedLines, `${label}: wrappedLines`);
+};
+
+const assertRule = (text, id, expected, label) => {
+  const report = analyzeText(text);
+  assert.equal(report.rules[id], expected, `${label}: rule ${id}`);
 };
 
 const run = () => {
@@ -76,6 +105,8 @@ const run = () => {
     jargon: ['leverage'],
     decorativeAdjectives: ['robust'],
     googleStyle: ['please'],
+    youMentions: 1,
+    wallParagraphs: ['Great question! Additionally, the process stays short. The p'],
   });
 
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plain-style-bench-'));
@@ -97,7 +128,7 @@ const run = () => {
 
   assertNewFields(analyzeText(''), 'empty string');
 
-  assertNewFields(analyzeText('```js\nconsole.log(1);\n```'), 'code-only text');
+  assertNewFields(analyzeText('```js\nconsole.log(1);\n```'), 'code-only text', { examples: 1 });
 
   assertNewFields(analyzeText('Plain prose.'), 'one-line text');
 
@@ -106,6 +137,50 @@ const run = () => {
   });
 
   assertNewFields(analyzeText('Use an em dash — here.'), 'em-dash text', { emDash: 1 });
+
+  assertRule('The file is rejected by the parser.', 1, false, 'passive');
+  assertRule('The parser rejects the file.', 1, true, 'active');
+  assertRule('Run the tests.', 2, false, 'no you');
+  assertRule('You run the tests.', 2, true, 'you');
+  assertRule('The function will return a value.', 3, false, 'future');
+  assertRule('The function returns a value.', 3, true, 'present');
+  assertRule('word '.repeat(27) + 'end.', 4, false, 'long sentence');
+  assertRule('Short sentence.', 4, true, 'short sentence');
+  assertRule('- Install the package and run the CLI.', 5, false, 'multi action');
+  assertRule('- Install the package.', 5, true, 'one action');
+  assertRule('- Installing the package.', 6, false, 'gerund step');
+  assertRule('- Install the package.', 6, true, 'imperative step');
+  assertRule('You should run the tests.', 7, false, 'hedge');
+  assertRule('Run the tests.', 7, true, 'must fact');
+  assertRule('Use XYZQ to parse the file.', 8, false, 'undefined acronym');
+  assertRule('Use XYZQ (Extensible Query Language) to parse the file.', 8, true, 'defined acronym');
+  assertRule('Open the workspace and the project.', 9, false, 'mixed terms');
+  assertRule('Open the workspace.', 9, true, 'one term');
+  assertRule('This is very good.', 10, false, 'banned intensifier');
+  assertRule('This is good.', 10, true, 'no intensifier');
+  assertRule('One. Two. Three. Four. Five.', 11, false, 'wall paragraph');
+  assertRule('One. Two. Three. Four.', 11, true, 'short paragraph');
+  assertRule('Great question!\nUse this.', '12a', false, 'preamble');
+  assertRule('Use this.', '12a', true, 'no preamble');
+  assertRule('- Install the tool.\n\nRequires Node 18.', '12b', false, 'prerequisite after step');
+  assertRule('Requires Node 18.\n\n- Install the tool.', '12b', true, 'prerequisite before step');
+  assertRule('Use this tool.', 13, false, 'no example');
+  assertRule('Use this tool. For example, run it.', 13, true, 'example');
+  assertRule('Run npm install --global pkg.', 14, false, 'bare code');
+  assertRule('Run `npm install` with `--global` and `package.json`.', 14, true, 'backticked code');
+  assertRule('Handle errors appropriately.', 15, false, 'vague');
+  assertRule('Log the error and return 400.', 15, true, 'concrete');
+  assertRule('Setup done.\nNext: run the tests.', 16, true, 'next line');
+  assertRule('Setup done.\n\nNext:\n```sh\nnpm test\n```', 16, true, 'next block');
+  assertRule('Setup done.', 16, false, 'no next');
+  assertRule('Use an em dash — here.', 17, false, 'em dash');
+  assertRule('Use a comma here.', 17, true, 'no em dash');
+  assertRule('Please run this.', 18, false, 'please');
+  assertRule('Run this.', 18, true, 'no google style');
+  assertRule('This is a long line that stops without any punctuation\nand continues on the next line.', 19, false, 'wrapped');
+  assertRule('This is a long line that stops with punctuation.\nIt continues on the next line.', 19, true, 'unwrapped');
+  assertRule('```markdown\n## Head\n\nRun `npm install`.\n\n```sh\nnpm install\n```\n\nDone.\n```', 14, true, 'markdown wrapper');
+  assertRule('```\nUse an em dash — here.\n```', 17, false, 'untagged wrapper keeps prose');
 
   fs.rmSync(tempDir, { recursive: true, force: true });
 };
