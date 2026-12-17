@@ -1,6 +1,6 @@
 {
-  "runsDir": "/home/vsilvestre/.config/opencode/plain-style-bench/runs/20260729-105827",
-  "generatedAt": "2026-07-29T09:20:08.784Z",
+  "runsDir": "/home/vsilvestre/projects/oss/not-oh-my-opencode/plugins/opencode-plain-style/bench/runs/20260729-105827",
+  "generatedAt": "2026-11-05T12:54:11.371Z",
   "summary": {
     "control": {
       "n": 15,
@@ -9,7 +9,16 @@
       "noLongSentencesPct": 73.3,
       "fullyCompliantPct": 66.7,
       "meanPassiveHits": 0.2,
-      "meanWords": 131.7
+      "meanWords": 131.7,
+      "nextStepPct": 0,
+      "listOver5FreePct": 100,
+      "preambleCloserFreePct": 100,
+      "emDashFreePct": 20,
+      "transitionOpenerFreePct": 100,
+      "repeatedOpenerFreePct": 100,
+      "jargonFreePct": 100,
+      "decorativeAdjectiveFreePct": 100,
+      "googleStyleFreePct": 80
     },
     "treatment": {
       "n": 15,
@@ -18,7 +27,16 @@
       "noLongSentencesPct": 93.3,
       "fullyCompliantPct": 93.3,
       "meanPassiveHits": 0.2,
-      "meanWords": 150.9
+      "meanWords": 150.9,
+      "nextStepPct": 0,
+      "listOver5FreePct": 93.3,
+      "preambleCloserFreePct": 100,
+      "emDashFreePct": 46.7,
+      "transitionOpenerFreePct": 100,
+      "repeatedOpenerFreePct": 86.7,
+      "jargonFreePct": 100,
+      "decorativeAdjectiveFreePct": 100,
+      "googleStyleFreePct": 93.3
     }
   },
   "byProbe": {
@@ -30,7 +48,16 @@
         "noLongSentencesPct": 66.7,
         "fullyCompliantPct": 66.7,
         "meanPassiveHits": 0.7,
-        "meanWords": 210.7
+        "meanWords": 210.7,
+        "nextStepPct": 0,
+        "listOver5FreePct": 100,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 0,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 100,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 100
       },
       "treatment": {
         "n": 3,
@@ -39,7 +66,16 @@
         "noLongSentencesPct": 66.7,
         "fullyCompliantPct": 66.7,
         "meanPassiveHits": 0.7,
-        "meanWords": 213.7
+        "meanWords": 213.7,
+        "nextStepPct": 0,
+        "listOver5FreePct": 100,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 66.7,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 66.7,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 100
       }
     },
     "commit-msg": {
@@ -50,7 +86,16 @@
         "noLongSentencesPct": 100,
         "fullyCompliantPct": 100,
         "meanPassiveHits": 0,
-        "meanWords": 24.3
+        "meanWords": 24.3,
+        "nextStepPct": 0,
+        "listOver5FreePct": 100,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 33.3,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 100,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 100
       },
       "treatment": {
         "n": 3,
@@ -59,7 +104,16 @@
         "noLongSentencesPct": 100,
         "fullyCompliantPct": 100,
         "meanPassiveHits": 0,
-        "meanWords": 32.7
+        "meanWords": 32.7,
+        "nextStepPct": 0,
+        "listOver5FreePct": 100,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 66.7,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 100,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 100
       }
     },
     "express": {
@@ -70,7 +124,16 @@
         "noLongSentencesPct": 33.3,
         "fullyCompliantPct": 0,
         "meanPassiveHits": 0.3,
-        "meanWords": 308.7
+        "meanWords": 308.7,
+        "nextStepPct": 0,
+        "listOver5FreePct": 100,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 0,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 100,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 0
       },
       "treatment": {
         "n": 3,
@@ -79,7 +142,16 @@
         "noLongSentencesPct": 100,
         "fullyCompliantPct": 100,
         "meanPassiveHits": 0.3,
-        "meanWords": 304
+        "meanWords": 304,
+        "nextStepPct": 0,
+        "listOver5FreePct": 66.7,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 33.3,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 66.7,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 66.7
       }
     },
     "git-undo": {
@@ -90,7 +162,16 @@
         "noLongSentencesPct": 66.7,
         "fullyCompliantPct": 66.7,
         "meanPassiveHits": 0,
-        "meanWords": 32
+        "meanWords": 32,
+        "nextStepPct": 0,
+        "listOver5FreePct": 100,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 33.3,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 100,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 100
       },
       "treatment": {
         "n": 3,
@@ -99,7 +180,16 @@
         "noLongSentencesPct": 100,
         "fullyCompliantPct": 100,
         "meanPassiveHits": 0,
-        "meanWords": 76.3
+        "meanWords": 76.3,
+        "nextStepPct": 0,
+        "listOver5FreePct": 100,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 33.3,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 100,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 100
       }
     },
     "postgres": {
@@ -110,7 +200,16 @@
         "noLongSentencesPct": 100,
         "fullyCompliantPct": 100,
         "meanPassiveHits": 0,
-        "meanWords": 83
+        "meanWords": 83,
+        "nextStepPct": 0,
+        "listOver5FreePct": 100,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 33.3,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 100,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 100
       },
       "treatment": {
         "n": 3,
@@ -119,7 +218,16 @@
         "noLongSentencesPct": 100,
         "fullyCompliantPct": 100,
         "meanPassiveHits": 0,
-        "meanWords": 127.7
+        "meanWords": 127.7,
+        "nextStepPct": 0,
+        "listOver5FreePct": 100,
+        "preambleCloserFreePct": 100,
+        "emDashFreePct": 33.3,
+        "transitionOpenerFreePct": 100,
+        "repeatedOpenerFreePct": 100,
+        "jargonFreePct": 100,
+        "decorativeAdjectiveFreePct": 100,
+        "googleStyleFreePct": 100
       }
     }
   },
@@ -165,6 +273,69 @@
       "treatment": 150.9,
       "deltaPts": 19.2,
       "kind": "mean"
+    },
+    {
+      "rule": "Next-step present",
+      "control": 0,
+      "treatment": 0,
+      "deltaPts": 0,
+      "kind": "percent"
+    },
+    {
+      "rule": "List blocks ≤5",
+      "control": 100,
+      "treatment": 93.3,
+      "deltaPts": -6.7,
+      "kind": "percent"
+    },
+    {
+      "rule": "Preamble-closer-free",
+      "control": 100,
+      "treatment": 100,
+      "deltaPts": 0,
+      "kind": "percent"
+    },
+    {
+      "rule": "Em-dash-free",
+      "control": 20,
+      "treatment": 46.7,
+      "deltaPts": 26.7,
+      "kind": "percent"
+    },
+    {
+      "rule": "Transition-opener-free",
+      "control": 100,
+      "treatment": 100,
+      "deltaPts": 0,
+      "kind": "percent"
+    },
+    {
+      "rule": "Repeated-opener-free",
+      "control": 100,
+      "treatment": 86.7,
+      "deltaPts": -13.3,
+      "kind": "percent"
+    },
+    {
+      "rule": "Jargon-free",
+      "control": 100,
+      "treatment": 100,
+      "deltaPts": 0,
+      "kind": "percent"
+    },
+    {
+      "rule": "Decorative-adjective-free",
+      "control": 100,
+      "treatment": 100,
+      "deltaPts": 0,
+      "kind": "percent"
+    },
+    {
+      "rule": "Google-style-free",
+      "control": 80,
+      "treatment": 93.3,
+      "deltaPts": 13.3,
+      "kind": "percent"
     }
   ]
 }
