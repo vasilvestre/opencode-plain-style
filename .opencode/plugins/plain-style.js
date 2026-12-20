@@ -4,8 +4,7 @@
 // the system prompt of top-level chats. Child/subagent sessions are skipped:
 // they return tool notes, review findings or search results, not user-facing
 // prose, so a second rulebook copy is wasted tokens. `skipAgents` lists extra
-// agent ids to skip; it defaults to AWF's hidden worker as a fallback for
-// OpenCode versions that do not expose session metadata.
+// agent ids to skip.
 //
 // The default export is one object with both entrypoints (v2 migration guide:
 // https://opencode.ai/v2/docs/build/plugins/migrate-v1):
@@ -58,20 +57,14 @@ function hiddenTools(agent, mode) {
 const location = dir.replaceAll(/[^\w]/g, '');
 const hash = [...location].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16);
 
-// AWF's hidden worker returns tabular tool notes and review verdicts; it does
-// not write the user-facing prose the rulebook targets. The child-session check
-// catches it and regular subagents; this list stays as a fallback for versions
-// without ctx.session.get. Users can replace it through the skipAgents option.
-const DEFAULT_SKIP_AGENTS = ['awf-worker'];
-
 function skipAgentSet(value) {
-  const list = Array.isArray(value) ? value : typeof value === 'string' ? [value] : DEFAULT_SKIP_AGENTS;
+  const list = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
   return new Set(list.filter((name) => typeof name === 'string' && name));
 }
 
-// A subagent session is either a child of another session (parentID without a
-// fork) or a worker created with a metadata parentSessionID. Cache one lookup
-// per session so each request pays at most one local API call.
+// A child session is either a session with a parent session ID (parentID
+// without a fork) or a session whose metadata names a parent session. Cache one
+// lookup per session so each request pays at most one local API call.
 async function isSubagent(ctx, event, cache) {
   const sessionID = event?.sessionID;
   if (!sessionID) return false;

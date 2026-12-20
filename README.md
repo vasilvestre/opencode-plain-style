@@ -126,7 +126,7 @@ The manual steps follow.
 3. Restart opencode.
 4. Verify the install. Ask the agent to describe a process. The answer must follow the rules: numbered steps, active voice, sentences of 25 words or fewer.
 
-The plugin loads at startup and works for the top-level agent. A child session (a subagent or an AWF worker) skips the rulebook. Add agent ids to the `skipAgents` option to exclude more; set `skipSubagents` to `false` to inject into child sessions too.
+The plugin loads at startup and works for the top-level agent. A child session (for example a subagent, or a session whose metadata names a parent session) skips the rulebook. Add agent ids to the `skipAgents` option to exclude more; set `skipSubagents` to `false` to inject into child sessions too.
 
 ### Install from a local copy
 
