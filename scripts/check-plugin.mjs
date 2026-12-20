@@ -36,13 +36,12 @@ console.log(`OK: hook "${HOOK}" injects the rulebook`);
 console.log(`OK: setup() and server() entrypoints and id "${createPlugin.id}" present`);
 
 // The v2 context hook also narrows the tool list, but only in enforce mode.
-async function contextEvent(options, agent) {
+async function contextEvent(options, agent, sessions = null) {
   let handler;
-  await createPlugin.setup({
-    options,
-    session: { hook: async (name, fn) => name === 'context' && (handler = fn) },
-  });
-  const event = { agent, system: [], tools: { read: {}, write: {}, edit: {}, patch: {}, shell: {} } };
+  const session = { hook: async (name, fn) => name === 'context' && (handler = fn) };
+  if (sessions) session.get = async ({ sessionID }) => sessions[sessionID];
+  await createPlugin.setup({ options, session });
+  const event = { agent, sessionID: 'check', system: [], tools: { read: {}, write: {}, edit: {}, patch: {}, shell: {} } };
   await handler(event);
   return event;
 }
@@ -74,3 +73,35 @@ if (!('write' in builder.tools) || !('edit' in builder.tools)) {
 }
 
 console.log('OK: the context hook hides write tools from review agents in enforce mode only');
+
+const child = await contextEvent({}, 'build', { check: { parentID: 'parent' } });
+if (child.system.length !== 0) {
+  console.error('FAIL: a child session received the rulebook');
+  process.exit(1);
+}
+
+const fork = await contextEvent({}, 'build', { check: { parentID: 'parent', fork: true } });
+if (fork.system.length !== 1) {
+  console.error('FAIL: a forked session skipped the rulebook');
+  process.exit(1);
+}
+
+const worker = await contextEvent({}, 'build', { check: { metadata: { parentSessionID: 'parent' } } });
+if (worker.system.length !== 0) {
+  console.error('FAIL: a session whose metadata names a parent session received the rulebook');
+  process.exit(1);
+}
+
+const explicit = await contextEvent({ skipAgents: ['custom-agent'] }, 'custom-agent');
+if (explicit.system.length !== 0) {
+  console.error('FAIL: skipAgents did not skip the named agent');
+  process.exit(1);
+}
+
+const allChildren = await contextEvent({ skipSubagents: false }, 'build', { check: { parentID: 'parent' } });
+if (allChildren.system.length !== 1) {
+  console.error('FAIL: skipSubagents: false did not inject into a child session');
+  process.exit(1);
+}
+
+console.log('OK: child sessions skip by default and options override the skip');

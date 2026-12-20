@@ -4,8 +4,9 @@
 
 ## Overview
 
-opencode plugin that injects a plain-language rulebook (ISO 24495-1) into every
-system prompt. npm package `@vasilvestre/opencode-plain-style`, ESM, zero
+opencode plugin that injects a plain-language rulebook (ISO 24495-1) into
+top-level system prompts and skips child subagent sessions. npm package
+`@vasilvestre/opencode-plain-style`, ESM, zero
 dependencies. The repo also holds the A/B benchmark suite that justifies each rule.
 
 ## Structure

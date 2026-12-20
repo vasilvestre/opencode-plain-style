@@ -1,8 +1,10 @@
 // plain-style — OpenCode plugin, supports opencode v1.x and v2.x.
 //
 // Injects the plain-language rulebook (plain-style.md, beside this file) into
-// every chat's system prompt on every agent-loop LLM request, primary agent
-// and subagents alike.
+// the system prompt of top-level chats. Child/subagent sessions are skipped:
+// they return tool notes, review findings or search results, not user-facing
+// prose, so a second rulebook copy is wasted tokens. `skipAgents` lists extra
+// agent ids to skip.
 //
 // The default export is one object with both entrypoints (v2 migration guide:
 // https://opencode.ai/v2/docs/build/plugins/migrate-v1):
@@ -55,12 +57,45 @@ function hiddenTools(agent, mode) {
 const location = dir.replaceAll(/[^\w]/g, '');
 const hash = [...location].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16);
 
+function skipAgentSet(value) {
+  const list = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
+  return new Set(list.filter((name) => typeof name === 'string' && name));
+}
+
+// A child session is either a session with a parent session ID (parentID
+// without a fork) or a session whose metadata names a parent session. Cache one
+// lookup per session so each request pays at most one local API call.
+async function isSubagent(ctx, event, cache) {
+  const sessionID = event?.sessionID;
+  if (!sessionID) return false;
+  if (cache.has(sessionID)) return cache.get(sessionID);
+  let child = false;
+  try {
+    if (typeof ctx?.session?.get === 'function') {
+      const session = await ctx.session.get({ sessionID });
+      const info = session?.data ?? session;
+      const parentID = info?.parentID;
+      const fork = info?.fork;
+      child = Boolean(info?.metadata?.parentSessionID || (parentID && !fork));
+    }
+  } catch {
+    child = false;
+  }
+  cache.set(sessionID, child);
+  return child;
+}
+
 export default {
   id: `vasilvestre.opencode-plain-style-${hash}`,
   async setup(ctx) {
     const log = makeLogger('opencode-plain-style', ctx.options ?? ctx?.options);
     const mode = ctx.options?.agentTools ?? 'warn';
-    await ctx.session.hook('context', (event) => {
+    const skipAgents = skipAgentSet(ctx.options?.skipAgents);
+    const skipSubagents = ctx.options?.skipSubagents !== false;
+    const childCache = new Map();
+    await ctx.session.hook('context', async (event) => {
+      if (event?.agent && skipAgents.has(event.agent)) return;
+      if (skipSubagents && (await isSubagent(ctx, event, childCache))) return;
       event.system.push({ type: 'text', text: rulebook });
       // The context event carries the agent id and the tool map. Deleting a
       // key removes the tool from the request, not from the tool registry.

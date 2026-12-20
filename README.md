@@ -4,14 +4,14 @@
 [![npm version](https://img.shields.io/npm/v/@vasilvestre/opencode-plain-style)](https://www.npmjs.com/package/@vasilvestre/opencode-plain-style)
 [![license](https://img.shields.io/npm/l/@vasilvestre/opencode-plain-style)](LICENSE)
 
-Plain-language writing rules for opencode agents, injected into every system prompt.
+Plain-language writing rules for opencode agents, injected into top-level chat system prompts. Child and subagent sessions are skipped by default to avoid a second rulebook copy in internal work.
 
 **Measured effect: fully-compliant prose rises from 66.7% to 93.3% of runs (+26.6 points).**
 See the [benchmark](bench/BENCHMARK.md) for method, raw data, and reproduction steps.
 
 ## What it does
 
-The plugin adds one rulebook to the system prompt on every LLM call.
+The plugin adds one rulebook to the system prompt on every LLM call of a top-level chat.
 The rulebook derives from ISO 24495-1 (plain language) and the Google developer documentation style guide.
 It governs commit messages, code comments, READMEs, docs, PR descriptions, and chat explanations.
 Code itself is exempt.
@@ -126,7 +126,7 @@ The manual steps follow.
 3. Restart opencode.
 4. Verify the install. Ask the agent to describe a process. The answer must follow the rules: numbered steps, active voice, sentences of 25 words or fewer.
 
-The plugin loads at startup and works for the primary agent and every subagent.
+The plugin loads at startup and works for the top-level agent. A child session (for example a subagent, or a session whose metadata names a parent session) skips the rulebook. Add agent ids to the `skipAgents` option to exclude more; set `skipSubagents` to `false` to inject into child sessions too.
 
 ### Install from a local copy
 
