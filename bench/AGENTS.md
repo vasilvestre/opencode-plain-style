@@ -78,8 +78,9 @@ for rule 9, and backticked-code patterns for rule 14. `aggregate.mjs` maps each
 check to one scoreboard row via its `METRICS` table and each rule to one
 `R<n>` row via its `RULES` table. Rules that govern docs or steps only count on
 applicable probes (`readme-install` and `docs*` for docs, `git-undo` and
-`postgres` for instructions). `readme-install` is a standard probe so rule 16
-has signal in every run. Targeted probes in `prompts-targeted/` exercise one
+`postgres` for instructions). Rule 16 applies to replies to the user, so other
+probes count it. Docs probes pass it when the `Next:` line is absent. Targeted
+probes in `prompts-targeted/` exercise one
 candidate rule at a time and run only during cut confirmation. Add a new check
 in `score.mjs` first, then add one row to `METRICS` or `RULES`, then extend both
 test files.

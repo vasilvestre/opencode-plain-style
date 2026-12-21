@@ -24,7 +24,7 @@ Rules include:
 - `must` for requirements, stated as facts without softening.
 - No vague intensifiers or words that signal laziness or condescension.
 - Lists and headings over walls of text, conclusion first.
-- A "Next:" line at the end of documentation (READMEs, docs, PR descriptions) that gives the reader's next step as runnable commands.
+- A "Next:" line at the end of your reply to the user, with the next action as runnable commands. Documentation (READMEs, docs, PR descriptions) gets no "Next:" line.
 - No em dashes as punctuation, no "please" in instructions, no "etc.".
 - One paragraph per line: no wrapping prose at a fixed column.
 
@@ -83,9 +83,14 @@ compliance on wording. It lives in the rulebook rather than in an AGENTS.md
 because instructions get summarized away during compaction, and a wrapped line
 is exactly the kind of habit that comes back after a compaction.
 
-2026-11-03: rule 16 now applies to documentation only. The "Next:" line no
-longer applies to chat replies. In chat it made agents hand back commands they
-could run themselves, which a style rulebook must not dictate.
+2026-11-03: rule 16 applied to documentation only. The "Next:" line no longer
+applied to chat replies. In chat it made agents hand back commands they could
+run themselves, which a style rulebook must not dictate.
+
+2026-12-21: rule 16 now applies to replies to the user only, reversing the
+2026-11-03 decision. In a README the line read like an install step and pointed
+at a local executable path (see `vasilvestre/opencode-go-quota`). The line moves
+a user forward in conversation, not in documentation.
 
 One design lesson shapes the phrasing: never list banned words in the rulebook.
 Weaker models echo the list and produce more violations, not fewer.

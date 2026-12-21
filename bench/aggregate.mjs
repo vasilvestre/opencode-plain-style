@@ -41,13 +41,14 @@ const probeKind = (probe) => {
   return 'explain';
 };
 
-const ruleMetric = (id, label, applies) => ({
+const ruleMetric = (id, label, applies, pass = (report) => report.rules[id]) => ({
   key: `rule${id}`,
   label: `R${id} ${label}`,
   kind: 'percent',
   id,
   applies,
   count: (report) => report.rules[id],
+  pass,
 });
 
 const RULES = [
@@ -67,7 +68,9 @@ const RULES = [
   ruleMetric('13', 'Examples present', CONTENT_KINDS),
   ruleMetric('14', 'Backticked code', ALL_KINDS),
   ruleMetric('15', 'Concrete wording', ALL_KINDS),
-  ruleMetric('16', 'Next line', ['docs']),
+  // Rule 16 applies to replies to the user. Documentation must omit the line.
+  ruleMetric('16', 'Next line', ALL_KINDS, (report, kind) =>
+    kind === 'docs' ? !report.nextStep : report.nextStep),
   ruleMetric('17', 'No em dash', ALL_KINDS),
   ruleMetric('18', 'Google style', ALL_KINDS),
   ruleMetric('19', 'No hard wrap', ALL_KINDS),
@@ -109,7 +112,7 @@ const addReport = (bucket, report, probe) => {
   for (const metric of RULES) {
     if (!metric.applies.includes(kind)) continue;
     bucket.applicable[metric.key] += 1;
-    if (metric.count(report)) bucket[metric.key] += 1;
+    if (metric.pass(report, kind)) bucket[metric.key] += 1;
   }
 };
 

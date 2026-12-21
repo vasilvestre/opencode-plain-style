@@ -637,11 +637,30 @@ Each row compares the variant treatment arm with the full baseline treatment arm
 
 ---
 
+## 2026-12-21 - Rule 16 scoped to replies to the user
+
+**Question:** where does the "Next:" line belong?
+
+**Decision:** rule 16 applies to the reply to the user only. Documentation
+(READMEs, docs, PR descriptions) must not get a "Next:" line. The line moves a
+user forward in conversation; in a README it read like an install step and
+pointed at a local executable path (`vasilvestre/opencode-go-quota`). The
+2026-12-15 docs probe measured the previous scope, so it is not a compliance
+target for the current rule.
+
+**Scorer:** `R16` passes replies to the user (commit, explain and instructions
+probes) when a `Next:` line is present. It passes docs probes when the line is
+absent. The `nextStep` metric still reports raw presence across all probes.
+
+**Reference:** rule 16 in `.opencode/plugins/plain-style.md`.
+
+---
+
 ## What to do next
 
 - **Cut gate still open:** the 2026-12-15 DeepSeek screen and the 2026-12-16 free-model screen ran n=18 per arm for all 20 rules. No no-rule arm reached 86.7% fully compliant (highest 83.3%). Raise reps before a cut; rules 5, 6, 12a, 14, 15, and 19 are the first weak or saturated candidates.
 - **Proxy calibration:** rules 2, 3, 5, 6, 8, 9, 11, 12a, 12b, 13, 14, 15, and 19 use deterministic proxies. Checks 12a and 15 stayed at 100% on every arm; add harder probes or a semantic judge when those rules need a verdict.
-- **Docs sample size:** `readme-install` is one probe per rep, so the rule 16 denominator equals reps. Use `./harness.sh 9 --jobs 2` for a 9-per-arm docs sample.
+- **Docs sample size:** `readme-install` is one probe per rep. Rule 16 now passes docs probes when the `Next:` line is absent; use `./harness.sh 9 --jobs 2` for a 9-per-arm docs sample.
 - **Rule 1 confirmation:** the new active-voice check drops without rule 1 (-22.2 at n=18, -13.3 at n=45). Run a targeted passive probe before rewriting the rule.
 - **List blocks ≤5 watch:** Express probe writes >5-item lists in both arms (glm control, deepseek treatment).
   This is probe-shaped, not rulebook-driven; revisit only if a rulebook change tries to fix it.
