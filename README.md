@@ -6,6 +6,8 @@
 
 Plain-language writing rules for opencode agents, injected into top-level chat system prompts. Child and subagent sessions are skipped by default to avoid a second rulebook copy in internal work.
 
+This project is not built by the OpenCode team and is not affiliated with it in any way.
+
 **Measured effect: fully-compliant prose rises from 66.7% to 93.3% of runs (+26.6 points).**
 See the [benchmark](bench/BENCHMARK.md) for method, raw data, and reproduction steps.
 
