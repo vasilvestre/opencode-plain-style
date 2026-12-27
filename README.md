@@ -8,6 +8,8 @@ Plain-language writing rules for opencode agents, injected into top-level chat s
 
 This project is not built by the OpenCode team and is not affiliated with it in any way.
 
+Only OpenCode v2 is supported. OpenCode v1 is not.
+
 **Measured effect: fully-compliant prose rises from 66.7% to 93.3% of runs (+26.6 points).**
 See the [benchmark](bench/BENCHMARK.md) for method, raw data, and reproduction steps.
 
