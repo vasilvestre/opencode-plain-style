@@ -1,4 +1,4 @@
-// plain-style — OpenCode plugin, supports opencode v1.x and v2.x.
+// plain-style — OpenCode v2 plugin.
 //
 // Injects the plain-language rulebook (plain-style.md, beside this file) into
 // the system prompt of top-level chats. Child/subagent sessions are skipped:
@@ -6,19 +6,12 @@
 // prose, so a second rulebook copy is wasted tokens. `skipAgents` lists extra
 // agent ids to skip.
 //
-// The default export is one object with both entrypoints (v2 migration guide:
-// https://opencode.ai/v2/docs/build/plugins/migrate-v1):
-// - v2 calls setup() and registers a "context" session hook; system parts are
-//   objects ({ type: "text", text }) there.
-// - v1 (object entrypoints need opencode >= 1.18.29) calls server() and gets
-//   the experimental.chat.system.transform hook; system entries there are
-//   plain strings. The hook must mutate output.system in place (push), because v1
-//   ignores a reassignment of output.system.
+// opencode calls setup(), which registers a "context" session hook. System
+// parts are objects ({ type: "text", text }) there.
 //
-// Auto-discovered from .opencode/plugins/ in both versions, so no
-// opencode.json entry is needed. To register it by hand instead:
-// { "plugin": ["./.opencode/plugins/plain-style.js"] }  (opencode v1)
-// { "plugins": ["./.opencode/plugins/plain-style.js"] } (opencode v2)
+// Auto-discovered from .opencode/plugins/, so no opencode.json entry is needed.
+// To register it by hand instead:
+// { "plugins": ["./.opencode/plugins/plain-style.js"] }
 
 import fs from 'fs';
 import path from 'path';
@@ -104,12 +97,5 @@ export default {
       if (tools.length > 0) log('hide_tools', { agent: event.agent, count: tools.length });
       for (const name of tools) delete event.tools[name];
     });
-  },
-  async server() {
-    return {
-      'experimental.chat.system.transform': async (_input, output) => {
-        output.system.push(rulebook);
-      },
-    };
   },
 };
