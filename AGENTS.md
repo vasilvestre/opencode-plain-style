@@ -32,8 +32,8 @@ scripts/             # check-plugin.mjs, the npm test entry
 
 | Symbol | Type | Location | Role |
 | ------ | ---- | -------- | ---- |
-| default export | plugin hook | `.opencode/plugins/plain-style.js` | Registers both the v2 `context` hook and the v1 `experimental.chat.system.transform` hook |
-| `HIDDEN_TOOLS` / `hiddenTools` | table, function | `.opencode/plugins/plain-style.js` | Which tools the v2 hook removes from which agent, in `enforce` mode only |
+| default export | plugin hook | `.opencode/plugins/plain-style.js` | Registers the `context` session hook |
+| `HIDDEN_TOOLS` / `hiddenTools` | table, function | `.opencode/plugins/plain-style.js` | Which tools the hook removes from which agent, in `enforce` mode only |
 | `analyzeText` / `analyzeFile` | function | `bench/score.mjs` | Score one transcript against the rules |
 | `METRICS`, `RULES` | tables | `bench/aggregate.mjs` | Existing metrics and the 20 per-rule rows drive buckets, summary, and scoreboard rows |
 | `aggregate` | function | `bench/aggregate.mjs` | Turn a run dir into `results.json` and `scoreboard.md` |
@@ -167,9 +167,7 @@ Before removing a rule, verify:
 
 ## Notes
 
-- The v1 hook `experimental.chat.system.transform` is experimental in opencode.
-  The v2 path uses the `context` session hook instead. The plugin keeps both so
-  one file serves both versions.
+- The plugin supports opencode v2 only, through the `context` session hook.
 - The plugin id is derived from its own directory path, because opencode v2
   drops every plugin when two instances claim the same id. Do not replace it
   with a constant.

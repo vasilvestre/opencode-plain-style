@@ -116,17 +116,11 @@ The manual steps follow.
 ### Steps
 
 1. Open `~/.config/opencode/opencode.json`.
-2. Add the package name to the plugin array. opencode v2 uses the `plugins` key, opencode v1 uses `plugin`:
+2. Add the package name to the `plugins` array:
 
    ```json
    {
      "plugins": ["@vasilvestre/opencode-plain-style"]
-   }
-   ```
-
-   ```json
-   {
-     "plugin": ["@vasilvestre/opencode-plain-style"]
    }
    ```
 
@@ -155,32 +149,25 @@ Use this to test changes before publishing, or to run a fork.
    }
    ```
 
-   opencode v1 uses the same URL under the `plugin` key. The path must be absolute and must point at the `.js` file, not the directory.
+   The path must be absolute and must point at the `.js` file, not the directory.
 
 3. Restart opencode.
 
 ### Uninstall
 
-1. Remove the entry from the plugin array (`plugins` in opencode v2, `plugin` in v1) in `~/.config/opencode/opencode.json`.
+1. Remove the entry from the `plugins` array in `~/.config/opencode/opencode.json`.
 2. Restart opencode.
 
 ## How it works
 
-The plugin exports one object with two entrypoints; opencode picks the one matching its version:
-
-- opencode v1 calls `server()`. It hooks `experimental.chat.system.transform` and pushes the rulebook text (a string) into the system prompt array on each request.
-- opencode v2 calls `setup()`. It registers a `context` session hook and appends a `{ type: "text" }` part to the system prompt.
+opencode calls `setup()`. The plugin registers a `context` session hook and appends a `{ type: "text" }` part to the system prompt.
 
 The rulebook is read from disk once at module load, so each request costs one array push and zero I/O.
 The plugin depends only on `@vasilvestre/opencode-plugin-kit`.
 
-In opencode v1 the hook must mutate `output.system` in place: a reassignment is silently ignored.
-
-Note: v1 support needs opencode 1.18.29 or later (object-style plugin entrypoints).
-
 ### Hiding tools from review agents
 
-The v2 `context` hook also receives the agent id and the tool map. The plugin
+The `context` hook also receives the agent id and the tool map. The plugin
 can remove writing tools from an agent that only reads. A tool the model cannot
 see is a tool it cannot call.
 
@@ -199,8 +186,7 @@ see is a tool it cannot call.
 
 Start with `warn` and read the log for a day. Removing a tool an agent really
 uses blocks it mid-task. The `permissions` list in the agent file stays the real
-guard; this option only keeps the tool out of the prompt. It has no effect on
-opencode v1.
+guard; this option only keeps the tool out of the prompt.
 
 ## Example output
 
@@ -280,8 +266,6 @@ Fork the repo, edit the file, and point your config at the local copy:
   "plugins": ["file:///path/to/your/fork/.opencode/plugins/plain-style.js"]
 }
 ```
-
-opencode v1 uses the `plugin` key instead.
 
 ## Development
 

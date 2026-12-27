@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - name: Install
         run: npm install --no-audit --no-fund
-      - run: npm install --no-save @opencode-ai/plugin@latest
+      - run: npm install --no-save --ignore-scripts @opencode/plugin@latest
       - run: npm test
       - name: Hook still exists in opencode
-        run: grep -rq "experimental.chat.system.transform" node_modules/@opencode-ai/plugin
+        run: grep -q "context: SessionContext" node_modules/@opencode/plugin/dist/promise/session.d.ts
