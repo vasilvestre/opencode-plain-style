@@ -21,4 +21,5 @@ jobs:
       - run: npm install --no-save --ignore-scripts @opencode/plugin@latest
       - run: npm test
       - name: Hook still exists in opencode
-        run: grep -q "context: SessionContext" node_modules/@opencode/plugin/dist/promise/session.d.ts
+        run: |
+          grep -q 'context: SessionContext' node_modules/@opencode/plugin/dist/promise/session.d.ts
